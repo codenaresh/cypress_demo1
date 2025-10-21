@@ -1,0 +1,63 @@
+pipeline {
+    agent any
+
+    parameters {
+        choice(name: 'ENV', choices: ['qa', 'uat', 'prod'], description: 'Select environment')
+        string(name: 'SPEC_FILE', defaultValue: 'cypress/e2e/UI/testenv.cy.js', description: 'Path to specific test file (optional)')
+    }
+
+    environment {
+        NODE_HOME = tool name: 'nodejs_20'  // Must match NodeJS tool name in Jenkins
+        PATH = "${NODE_HOME}/bin:${env.PATH}"
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo "Checking out repository..."
+                checkout scm
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                echo "Installing npm dependencies..."
+                sh 'npm ci'
+            }
+        }
+
+        stage('Run Cypress Tests') {
+            steps {
+                echo "Running Cypress tests on ${params.ENV} environment..."
+                sh """
+                    export ENV=${params.ENV}
+                    npx cypress run --spec ${params.SPEC_FILE}
+                """
+            }
+        }
+
+        stage('Generate Report') {
+            steps {
+                echo "Generating Mochawesome report..."
+                sh 'npx mochawesome-merge cypress/reports/*.json > mochawesome.json'
+                sh 'npx marge mochawesome.json --reportDir cypress/reports/html'
+            }
+        }
+    }
+
+    post {
+        always {
+            echo "Archiving reports..."
+            archiveArtifacts artifacts: 'cypress/reports/**/*.*', fingerprint: true
+        }
+
+        success {
+            echo "✅ Cypress Tests Passed Successfully!"
+        }
+
+        failure {
+            echo "❌ Cypress Tests Failed. Check Jenkins logs for details."
+        }
+    }
+}
