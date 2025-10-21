@@ -1,0 +1,23 @@
+[
+  {
+    "Name": "ProductA",
+    "PurchaseDate": "12/03/2020",
+    "Paid": "TRUE",
+    "Price": "300",
+    "Quantity": "3"
+  },
+  {
+    "Name": "ProductB",
+    "PurchaseDate": "04-13-2020",
+    "Paid": "TRUE",
+    "Price": "301",
+    "Quantity": "2"
+  },
+  {
+    "Name": "ProductC",
+    "PurchaseDate": "05-14-2020",
+    "Paid": "FLASE",
+    "Price": "302",
+    "Quantity": "4"
+  }
+]
